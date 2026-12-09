@@ -25,3 +25,18 @@ replay_pid*
 
 .idea
 .codemie
+
+# Gradle / Java build output
+build/
+.gradle/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Node / Vite
+node_modules/
+dist/
+
+# Secrets (DIAL API key) and IDE
+.env
+.env.*
+!.env.example
+.vscode/
