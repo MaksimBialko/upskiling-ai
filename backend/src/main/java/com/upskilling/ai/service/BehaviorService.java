@@ -9,11 +9,15 @@ import com.upskilling.ai.exception.StudentNotFoundException;
 import com.upskilling.ai.repository.BehaviorLogRepository;
 import com.upskilling.ai.repository.StudentRepository;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class BehaviorService {
+
+    private static final Logger log = LoggerFactory.getLogger(BehaviorService.class);
 
     private final StudentRepository studentRepository;
     private final BehaviorLogRepository behaviorLogRepository;
@@ -55,6 +59,7 @@ public class BehaviorService {
 
         BehaviorLog saved = behaviorLogRepository.save(
                 new BehaviorLog(student, request.behaviorRequest(), recommendation, request.notes()));
+        log.info("Saved behavior log {} for student {}", saved.getId(), student.getId());
         return toDto(saved);
     }
 

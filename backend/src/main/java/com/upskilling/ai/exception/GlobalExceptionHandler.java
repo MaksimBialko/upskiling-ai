@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -52,9 +53,15 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.METHOD_NOT_ALLOWED, "Method not allowed");
     }
 
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErrorDto> handleUnsupportedMediaType(HttpMediaTypeNotSupportedException e) {
+        return error(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported content type");
+    }
+
     @ExceptionHandler(RecommendationException.class)
     public ResponseEntity<ErrorDto> handleRecommendation(RecommendationException e) {
-        log.error("Recommendation failed", e);
+        // The service already logged the failure with its latency; keep the stack trace at DEBUG only.
+        log.debug("Recommendation failed", e);
         return error(HttpStatus.BAD_GATEWAY, "Recommendation service is unavailable");
     }
 

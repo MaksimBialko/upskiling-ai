@@ -2,28 +2,50 @@ import type { BehaviorLog, NewBehavior, Student } from './types'
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8081').replace(/\/+$/, '')
 
+// Longer than the backend's 60 second LLM timeout, so the backend answers before this fires.
+const REQUEST_TIMEOUT_MS = 90_000
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  let response: Response
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+
   try {
-    response = await fetch(BASE_URL + path, init)
-  } catch {
-    throw new Error('Cannot reach the server. Check that the backend is running.')
-  }
-
-  if (!response.ok) {
-    let message = `Request failed (${response.status})`
+    let response: Response
     try {
-      const body = await response.json()
-      if (body && typeof body.error === 'string') {
-        message = body.error
-      }
-    } catch {
-      // body missing or not JSON: keep the status-based message
+      response = await fetch(BASE_URL + path, { ...init, signal: controller.signal })
+    } catch (error) {
+      throw new Error(isAbort(error)
+        ? 'The request timed out. Please try again.'
+        : 'Cannot reach the server. Check that the backend is running.')
     }
-    throw new Error(message)
-  }
 
-  return (await response.json()) as T
+    if (!response.ok) {
+      let message = `Request failed (${response.status})`
+      try {
+        const body = await response.json()
+        if (body && typeof body.error === 'string') {
+          message = body.error
+        }
+      } catch {
+        // body missing or not JSON: keep the status-based message
+      }
+      throw new Error(message)
+    }
+
+    try {
+      return (await response.json()) as T
+    } catch (error) {
+      throw new Error(isAbort(error)
+        ? 'The request timed out. Please try again.'
+        : 'Unexpected response from the server.')
+    }
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+function isAbort(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'AbortError'
 }
 
 export function fetchStudents(): Promise<Student[]> {

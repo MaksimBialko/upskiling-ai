@@ -11,6 +11,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "behavior_logs")
@@ -24,16 +26,18 @@ public class BehaviorLog {
     @JoinColumn(name = "student_id", nullable = false)
     private Student student;
 
-    @Column(name = "behavior_request", nullable = false, columnDefinition = "TEXT")
+    @JdbcTypeCode(SqlTypes.LONGVARCHAR)
+    @Column(name = "behavior_request", nullable = false)
     private String behaviorRequest;
 
-    @Column(nullable = false, columnDefinition = "TEXT")
+    @JdbcTypeCode(SqlTypes.LONGVARCHAR)
+    @Column(nullable = false)
     private String recommendation;
 
     @Column(nullable = false)
     private Instant day;
 
-    @Column(columnDefinition = "TEXT")
+    @JdbcTypeCode(SqlTypes.LONGVARCHAR)
     private String notes;
 
     protected BehaviorLog() {

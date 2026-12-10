@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -150,6 +151,28 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.error").value("Recommendation service is unavailable"));
 
         assertThat(logs.findByStudentIdOrderByDayDescIdDesc(ava)).isEmpty();
+    }
+
+    @Test
+    void wrongContentTypeIs415() throws Exception {
+        mvc.perform(post("/api/behavior-logs")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("studentId=1"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.error").value("Unsupported content type"));
+    }
+
+    @Test
+    void unexpectedFailureIs500WithoutLeakingDetails() throws Exception {
+        Long ava = student("Ava").getId();
+        given(provider.recommend(anyString())).willThrow(new IllegalStateException("secret-internal-detail"));
+
+        mvc.perform(post("/api/behavior-logs")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"studentId\":" + ava + ",\"behaviorRequest\":\"x\"}"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.error").value("Internal server error"))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("secret-internal-detail"))));
     }
 
     @Test
