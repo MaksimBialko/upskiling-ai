@@ -60,7 +60,7 @@ As of 2026-12-10:
 
 ## Specs
 
-The project is spec-driven. The specs in `.codemie/specification/` come first and code follows them. They are git-ignored, so they live on each developer's machine only.
+The project is spec-driven. The specs in `.codemie/specification/` come first and code follows them. They are tracked in git. The rest of `.codemie/` (the CLI config) stays ignored.
 
 - `04-response-backend-specification.md`
 - `06-response-frontend-specification.md`
