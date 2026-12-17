@@ -1,0 +1,12 @@
+package com.upskilling.ai.exception;
+
+public class RecommendationException extends RuntimeException {
+
+    public RecommendationException(String message, Throwable cause) {
+        super(message, cause);
+    }
+
+    public RecommendationException(String message) {
+        super(message);
+    }
+}
