@@ -49,6 +49,16 @@ You need JDK 21, Node.js LTS, VPN access to EPAM DIAL and a DIAL API key.
 
 3. Open `http://localhost:5173`.
 
+## Demo
+
+A 5 minute demo shows the app end to end:
+
+1. Start the backend and the frontend as in the quick start, then open `http://localhost:5173`.
+2. Select Leo Parker (8) and read his two earlier entries. Submit a new behavior with a note and watch the "Thinking…" state turn into a recommendation.
+3. Refresh to see the entry persisted, switch to Mia Chen (7) to see her separate history, and send a blank request with `curl` to see a clean `400` error.
+
+The full timed script, console lines to point at, a fallback plan and likely questions are in [`docs/demo.md`](docs/demo.md).
+
 ## Status
 
 As of 2026-12-10:
